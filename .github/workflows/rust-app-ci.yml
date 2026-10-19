@@ -163,7 +163,7 @@ jobs:
 
       - name: Test
         if: inputs.run-test
-        run: cargo test --workspace ${{ inputs.features && format('--features {0}', inputs.features) || '' }}
+        run: cargo test --workspace --no-fail-fast ${{ inputs.features && format('--features {0}', inputs.features) || '' }}
 
       - name: Fmt check
         if: inputs.run-fmt
