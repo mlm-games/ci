@@ -112,6 +112,17 @@ jobs:
         if: runner.os == 'macOS'
         run: echo "PKG_CONFIG_PATH=/opt/homebrew/lib/pkgconfig:/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH}" >> $GITHUB_ENV
 
+      - name: Install LLVM and configure clang for wasm (macOS)
+        if: ${{ runner.os == 'macOS' && contains(inputs.extra-checks, 'wasm32') }}
+        run: |
+          brew install llvm
+          LLVM="$(brew --prefix llvm)"
+          {
+            echo "CC_wasm32_unknown_unknown=$LLVM/bin/clang"
+            echo "CXX_wasm32_unknown_unknown=$LLVM/bin/clang++"
+            echo "AR_wasm32_unknown_unknown=$LLVM/bin/llvm-ar"
+          } >> "$GITHUB_ENV"
+
       - name: Set up MSYS2
         if: runner.os == 'Windows'
         id: msys2
