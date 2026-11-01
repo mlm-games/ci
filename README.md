@@ -119,6 +119,24 @@ the `.desktop` entry is generated from the `desktop-*` inputs.
 |--------|-------------|
 | `AUR_SSH_PRIVATE_KEY` | SSH private key for AUR push (required) |
 
+### `static-pages.yml`
+
+Deploy a directory of static files (a catalog, docs, generated assets) to GitHub Pages.
+
+```yaml
+jobs:
+  pages:
+    uses: mlm-games/ci/.github/workflows/static-pages.yml@main
+    with:
+      path: catalog
+      require-file: manifest.json
+```
+
+| Input | Default | Description |
+|-------|---------|-------------|
+| `path` | `.` | Directory to publish |
+| `require-file` | `""` | When set and missing from `path`, the deploy is skipped with a notice instead of publishing an incomplete site |
+
 ## Usage
 
 Pin by tag (e.g. `@v1`) for stability. Releases use semver tags.
