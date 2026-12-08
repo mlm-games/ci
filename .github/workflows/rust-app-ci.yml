@@ -78,6 +78,21 @@ on:
         required: false
         type: string
         default: "0.26.0"
+      toolchain:
+        required: false
+        type: string
+        default: "stable"
+        description: "Rust toolchain to install and default to (e.g. 1.98.0). 'stable' keeps the runner's preinstalled toolchain."
+      env:
+        required: false
+        type: string
+        default: ""
+        description: "Extra environment variables for build jobs, one KEY=VALUE per line."
+      android-setup:
+        required: false
+        type: string
+        default: ""
+        description: "Shell snippet run in Android jobs before cargo-rapk is installed (e.g. fetching native artifacts)."
 jobs:
   desktop:
     name: ${{ inputs.run-test && 'Build & test' || 'Build' }} (${{ matrix.os }})
@@ -95,6 +110,18 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
     steps:
       - uses: actions/checkout@v7
+
+      - name: Install pinned Rust toolchain
+        if: inputs.toolchain != 'stable'
+        shell: bash
+        run: |
+          rustup toolchain install --profile minimal --component rustfmt,clippy "${{ inputs.toolchain }}"
+          rustup default "${{ inputs.toolchain }}"
+
+      - name: Apply caller env
+        if: inputs.env != ''
+        shell: bash
+        run: printf '%s\n' "${{ inputs.env }}" >> "$GITHUB_ENV"
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
@@ -206,6 +233,23 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Install pinned Rust toolchain
+        if: inputs.toolchain != 'stable'
+        shell: bash
+        run: |
+          rustup toolchain install --profile minimal --component rustfmt,clippy "${{ inputs.toolchain }}"
+          rustup default "${{ inputs.toolchain }}"
+
+      - name: Apply caller env
+        if: inputs.env != ''
+        shell: bash
+        run: printf '%s\n' "${{ inputs.env }}" >> "$GITHUB_ENV"
+
+      - name: Android setup
+        if: inputs.android-setup != ''
+        shell: bash
+        run: ${{ inputs.android-setup }}
+
       - uses: actions/setup-java@v6
         with:
           java-version: ${{ inputs.java-version }}
@@ -229,7 +273,7 @@ jobs:
 
       - name: Check Android target
         if: inputs.android-check-rapk
-        run: cargo rapk check
+        run: cargo rapk check ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }}
 
       - name: Set D8 jar path
         if: inputs.android-check-rapk
@@ -242,7 +286,7 @@ jobs:
         shell: bash
         run: |
           export ANDROID_NDK="$ANDROID_HOME/ndk/${{ inputs.android-ndk-version }}"
-          cargo rapk build --target aarch64-linux-android --lib
+          cargo rapk build --target aarch64-linux-android --lib ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }}
 
       - name: Prepare APK artifact
         if: ${{ inputs.upload-artifacts }}
