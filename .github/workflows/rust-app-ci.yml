@@ -93,6 +93,14 @@ on:
         type: string
         default: ""
         description: "Shell snippet run in Android jobs before cargo-rapk is installed (e.g. fetching native artifacts)."
+      sibling-checkouts:
+        required: false
+        type: string
+        default: ""
+        description: >
+          Newline-separated sibling repositories for path dependencies outside
+          this repository, one per line as `dest=owner/repo@ref`, where dest
+          is relative to the repository root (e.g. `../repame=mlm-games/repame@master`).
 jobs:
   desktop:
     name: ${{ inputs.run-test && 'Build & test' || 'Build' }} (${{ matrix.os }})
@@ -110,6 +118,22 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
     steps:
       - uses: actions/checkout@v7
+
+      - name: Check out sibling repositories
+        if: inputs.sibling-checkouts != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            dest="${line%%=*}"
+            rest="${line#*=}"
+            repo="${rest%@*}"
+            ref="${rest#*@}"
+            target="$GITHUB_WORKSPACE/$dest"
+            mkdir -p "$(dirname "$target")"
+            git clone --depth 1 --branch "$ref" "https://github.com/$repo.git" "$target"
+          done <<< "${{ inputs.sibling-checkouts }}"
 
       - name: Install pinned Rust toolchain
         if: inputs.toolchain != 'stable'
@@ -232,6 +256,22 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
     steps:
       - uses: actions/checkout@v7
+
+      - name: Check out sibling repositories
+        if: inputs.sibling-checkouts != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            dest="${line%%=*}"
+            rest="${line#*=}"
+            repo="${rest%@*}"
+            ref="${rest#*@}"
+            target="$GITHUB_WORKSPACE/$dest"
+            mkdir -p "$(dirname "$target")"
+            git clone --depth 1 --branch "$ref" "https://github.com/$repo.git" "$target"
+          done <<< "${{ inputs.sibling-checkouts }}"
 
       - name: Install pinned Rust toolchain
         if: inputs.toolchain != 'stable'
