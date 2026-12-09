@@ -139,7 +139,7 @@ jobs:
         if: inputs.toolchain != 'stable'
         shell: bash
         run: |
-          rustup toolchain install --profile minimal --component rustfmt,clippy "${{ inputs.toolchain }}"
+          rustup toolchain install --profile minimal --component rustfmt,clippy,rust-src "${{ inputs.toolchain }}"
           rustup default "${{ inputs.toolchain }}"
 
       - name: Apply caller env
@@ -277,7 +277,7 @@ jobs:
         if: inputs.toolchain != 'stable'
         shell: bash
         run: |
-          rustup toolchain install --profile minimal --component rustfmt,clippy "${{ inputs.toolchain }}"
+          rustup toolchain install --profile minimal --component rustfmt,clippy,rust-src "${{ inputs.toolchain }}"
           rustup default "${{ inputs.toolchain }}"
 
       - name: Apply caller env
