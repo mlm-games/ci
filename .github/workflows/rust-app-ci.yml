@@ -77,7 +77,7 @@ on:
       cargo-rapk-version:
         required: false
         type: string
-        default: "0.26.2"
+        default: "0.26.3"
       toolchain:
         required: false
         type: string
