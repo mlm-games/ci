@@ -93,6 +93,11 @@ on:
         type: string
         default: ""
         description: "Shell snippet run in Android jobs before cargo-rapk is installed (e.g. fetching native artifacts)."
+      android-rapk-args:
+        required: false
+        type: string
+        default: ""
+        description: "Extra arguments for cargo rapk check/build, e.g. \"-p sages --lib\" when the workspace root is a virtual manifest."
       sibling-checkouts:
         required: false
         type: string
@@ -313,7 +318,7 @@ jobs:
 
       - name: Check Android target
         if: inputs.android-check-rapk
-        run: cargo rapk check ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }}
+        run: cargo rapk check ${{ inputs.android-rapk-args }} ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }}
 
       - name: Set D8 jar path
         if: inputs.android-check-rapk
@@ -326,7 +331,7 @@ jobs:
         shell: bash
         run: |
           export ANDROID_NDK="$ANDROID_HOME/ndk/${{ inputs.android-ndk-version }}"
-          cargo rapk build --target aarch64-linux-android --lib ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }}
+          cargo rapk build --target aarch64-linux-android --lib ${{ inputs.android-rapk-args }} ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }}
 
       - name: Prepare APK artifact
         if: ${{ inputs.upload-artifacts }}
