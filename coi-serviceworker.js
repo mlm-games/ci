@@ -142,11 +142,8 @@ if (typeof window === 'undefined') {
                 // neither updatefound nor the active check above fires and
                 // the page stays uncontrolled (never isolated) forever.
                 // Reload once so the now-active SW controls the navigation.
-                // Key on isolation, not controller: clients.claim() can make
-                // the SW the controller without the document gaining the
-                // COOP/COEP headers that isolation requires.
                 setTimeout(() => {
-                    if (!window.crossOriginIsolated) {
+                    if (!n.serviceWorker.controller && !window.crossOriginIsolated) {
                         const key = "coiFallbackReloaded";
                         if (!window.sessionStorage.getItem(key)) {
                             window.sessionStorage.setItem(key, "1");
