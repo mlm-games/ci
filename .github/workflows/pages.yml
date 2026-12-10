@@ -56,9 +56,15 @@ jobs:
           fi
           trunk build --release --public-url "${PUBLIC_URL}"
 
+      - name: Check out COI service worker
+        uses: actions/checkout@v7
+        with:
+          repository: mlm-games/ci
+          path: .ci
+
       - name: Inject coi-serviceworker for SharedArrayBuffer support
         run: |
-          curl -fsSL https://github.com/gzuidhof/coi-serviceworker/raw/master/coi-serviceworker.js > ${{ inputs.dist-dir }}/coi-serviceworker.js
+          cp ${{ github.workspace }}/.ci/coi-serviceworker.js ${{ inputs.dist-dir }}/coi-serviceworker.js
           sed -i 's#</body>#<script src="coi-serviceworker.js"></script></body>#' ${{ inputs.dist-dir }}/index.html
 
       - name: Upload Pages artifact
