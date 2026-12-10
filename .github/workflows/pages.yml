@@ -66,6 +66,7 @@ jobs:
         run: |
           cp ${{ github.workspace }}/.ci/coi-serviceworker.js ${{ inputs.dist-dir }}/coi-serviceworker.js
           sed -i 's#</body>#<script src="coi-serviceworker.js"></script></body>#' ${{ inputs.dist-dir }}/index.html
+          grep -q 'coi-serviceworker.js' ${{ inputs.dist-dir }}/index.html || { echo "COI injection failed: no script tag in index.html"; exit 1; }
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
