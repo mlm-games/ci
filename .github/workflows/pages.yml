@@ -14,6 +14,14 @@ on:
         required: false
         type: string
         default: ""
+      sibling-checkouts:
+        required: false
+        type: string
+        default: ""
+        description: >
+          Newline-separated sibling repositories for path dependencies outside
+          this repository, one per line as `dest=owner/repo@ref`, where dest
+          is relative to the repository root (e.g. `../repose=mlm-games/repose@main`).
 
 permissions:
   contents: read
@@ -32,6 +40,22 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
     steps:
       - uses: actions/checkout@v7
+
+      - name: Check out sibling repositories
+        if: inputs.sibling-checkouts != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            dest="${line%%=*}"
+            rest="${line#*=}"
+            repo="${rest%@*}"
+            ref="${rest#*@}"
+            target="$GITHUB_WORKSPACE/$dest"
+            mkdir -p "$(dirname "$target")"
+            git clone --depth 1 --branch "$ref" "https://github.com/$repo.git" "$target"
+          done <<< "${{ inputs.sibling-checkouts }}"
 
       - id: pages
         uses: actions/configure-pages@v6
