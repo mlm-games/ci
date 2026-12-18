@@ -1082,7 +1082,7 @@ jobs:
         if: inputs.toolchain != 'stable'
         shell: bash
         run: |
-          rustup toolchain install --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown "${{ inputs.toolchain }}"
+          rustup toolchain install --profile minimal --component rustfmt,clippy,rust-src --target wasm32-unknown-unknown "${{ inputs.toolchain }}"
           rustup default "${{ inputs.toolchain }}"
 
       - name: Apply caller env
