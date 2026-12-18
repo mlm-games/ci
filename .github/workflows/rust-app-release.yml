@@ -419,6 +419,7 @@ jobs:
           if [[ -n "${{ inputs.changelog-path }}" ]]; then git add "${{ inputs.changelog-path }}" 2>/dev/null || true; fi
           if [[ -n "${{ steps.notes-paths.outputs.version-file-path }}" ]]; then git add "${{ steps.notes-paths.outputs.version-file-path }}" 2>/dev/null || true; fi
           if [[ -n "${{ inputs.metainfo-path }}" ]]; then git add "${{ inputs.metainfo-path }}" 2>/dev/null || true; fi
+          git add -u
           git commit -m "chore: bump to v${{ steps.bump.outputs.version_name }} [skip ci]" || true
           git tag -a "v${{ steps.bump.outputs.version_name }}" -m "Release v${{ steps.bump.outputs.version_name }}"
           git push && git push --tags
