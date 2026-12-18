@@ -37,6 +37,11 @@ on:
         required: false
         type: string
         default: ""
+      android-rapk-args:
+        required: false
+        type: string
+        default: ""
+        description: "Extra arguments for cargo rapk build, e.g. \"-p sages\" when the workspace root is a virtual manifest."
       os-matrix:
         required: false
         type: string
@@ -795,7 +800,7 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/${{ inputs.android-ndk-version }}"
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/${{ inputs.android-ndk-version }}"
           export ANDROID_BUILD_TOOLS="${{ inputs.android-build-tools }}"
-          cargo rapk build --release --deterministic --timestamp 0 --target ${{ matrix.target }} --lib ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }} ${unsigned:+--unsigned}
+          cargo rapk build --release --deterministic --timestamp 0 --target ${{ matrix.target }} --lib ${{ inputs.android-rapk-args }} ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }} ${unsigned:+--unsigned}
           # Robust target dir lookup: cargo metadata returns workspace root target (e.g. /home/runner/work/renamite/renamite/target)
           # which is correct when working-directory is a workspace member (apps/renamite-editor).
           TARGET_DIR="$(cargo metadata --format-version 1 --no-deps 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("target_directory",""))' 2>/dev/null || true)"
@@ -975,7 +980,7 @@ jobs:
         run: |
           set -euo pipefail
           export ANDROID_NDK="$ANDROID_HOME/ndk/${{ inputs.android-ndk-version }}"
-          cargo rapk build --release --deterministic --timestamp 0 --universal --format aab --lib ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }} ${unsigned:+--unsigned}
+          cargo rapk build --release --deterministic --timestamp 0 --universal --format aab --lib ${{ inputs.android-rapk-args }} ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }} ${unsigned:+--unsigned}
           SLUG="${{ inputs.app-slug }}"
           VER="${{ needs.prepare-version.outputs.version_name }}"
           VER="${VER#v}"
@@ -1017,7 +1022,7 @@ jobs:
         run: |
           set -euo pipefail
           export ANDROID_NDK="$ANDROID_HOME/ndk/${{ inputs.android-ndk-version }}"
-          cargo rapk build --release --deterministic --timestamp 0 --universal --lib ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }} ${unsigned:+--unsigned}
+          cargo rapk build --release --deterministic --timestamp 0 --universal --lib ${{ inputs.android-rapk-args }} ${{ inputs.features != '' && format('--features {0}', inputs.features) || '' }} ${unsigned:+--unsigned}
           SLUG="${{ inputs.app-slug }}"
           VER="${{ needs.prepare-version.outputs.version_name }}"
           VER="${VER#v}"
