@@ -458,7 +458,7 @@ jobs:
         os: ${{ fromJson(inputs.os-matrix) }}
         include:
           - os: windows-latest
-            rust-target: x86_64-pc-windows-gnu
+            rust-target: x86_64-pc-windows-msvc
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -671,8 +671,6 @@ jobs:
             abi: armeabi-v7a
           - target: x86_64-linux-android
             abi: x86_64
-          - target: i686-linux-android
-            abi: x86
     runs-on: ubuntu-latest
     defaults:
       run:
