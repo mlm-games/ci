@@ -26,6 +26,11 @@ on:
         required: false
         type: boolean
         default: true
+      desktop-platforms:
+        required: false
+        type: string
+        default: '["ubuntu-latest","ubuntu-26.04-arm","macos-latest","windows-latest"]'
+        description: "JSON array of runner labels for the desktop build/test matrix"
       extra-checks:
         description: >
           Newline-separated list of extra `cargo check` arguments.
@@ -113,11 +118,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-          - os: ubuntu-26.04-arm
-          - os: macos-latest
-          - os: windows-latest
+        os: ${{ fromJSON(inputs.desktop-platforms) }}
     defaults:
       run:
         working-directory: ${{ inputs.working-directory }}
