@@ -315,8 +315,14 @@ jobs:
       - name: Install Android SDK/NDK
         shell: bash
         run: |
+          API_MAJOR="${{ inputs.android-api }}"
+          API_MAJOR="${API_MAJOR%%.*}"
+          PLATFORMS=("platforms;android-${{ inputs.android-api }}")
+          if [ "$API_MAJOR" -gt 35 ]; then
+            PLATFORMS+=("platforms;android-35")
+          fi
           sdkmanager --install \
-            "platforms;android-${{ inputs.android-api }}" \
+            "${PLATFORMS[@]}" \
             "build-tools;${{ inputs.android-build-tools }}" \
             "ndk;${{ inputs.android-ndk-version }}"
 
