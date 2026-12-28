@@ -305,6 +305,13 @@ jobs:
         with:
           packages: ''
 
+      - name: Remove preinstalled Android platforms
+        shell: bash
+        run: |
+          if [ -d "$ANDROID_HOME/platforms" ]; then
+            find "$ANDROID_HOME/platforms" -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +
+          fi
+
       - name: Install Android SDK/NDK
         shell: bash
         run: |

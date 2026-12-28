@@ -724,6 +724,13 @@ jobs:
         with:
           packages: ''
 
+      - name: Remove preinstalled Android platforms
+        shell: bash
+        run: |
+          if [ -d "$ANDROID_HOME/platforms" ]; then
+            find "$ANDROID_HOME/platforms" -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +
+          fi
+
       - name: Install Android platforms and NDK
         shell: bash
         run: |
@@ -897,6 +904,13 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: ''
+
+      - name: Remove preinstalled Android platforms
+        shell: bash
+        run: |
+          if [ -d "$ANDROID_HOME/platforms" ]; then
+            find "$ANDROID_HOME/platforms" -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +
+          fi
 
       - name: Install Android platforms and NDK
         shell: bash
