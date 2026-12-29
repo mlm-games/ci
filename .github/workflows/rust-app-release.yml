@@ -457,10 +457,9 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJson(inputs.os-matrix) }}
-        include:
-          - os: windows-latest
-            rust-target: x86_64-pc-windows-msvc
     runs-on: ${{ matrix.os }}
+    env:
+      RUST_TARGET: ${{ matrix.os == 'windows-latest' && 'x86_64-pc-windows-msvc' || '' }}
     defaults:
       run:
         working-directory: ${{ inputs.working-directory }}
@@ -498,8 +497,8 @@ jobs:
         run: printf '%s\n' "${{ inputs.env }}" >> "$GITHUB_ENV"
 
       - name: Add Rust target (cross-compile)
-        if: matrix.rust-target != ''
-        run: rustup target add ${{ matrix.rust-target }}
+        if: env.RUST_TARGET != ''
+        run: rustup target add ${{ env.RUST_TARGET }}
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
@@ -544,7 +543,7 @@ jobs:
         id: triple
         shell: bash
         run: |
-          T="${{ matrix.rust-target }}"
+          T="${{ env.RUST_TARGET }}"
           if [[ -z "$T" ]]; then
             T="$(rustc -vV | sed -n 's/^host: //p')"
           fi
@@ -652,7 +651,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: dist-desktop-${{ matrix.os }}${{ matrix.rust-target && format('-{0}', matrix.rust-target) || '' }}
+          name: dist-desktop-${{ matrix.os }}${{ env.RUST_TARGET && format('-{0}', env.RUST_TARGET) || '' }}
           path: |
             ${{ inputs.working-directory }}/dist/**/*.tar.gz
             ${{ inputs.working-directory }}/dist/**/*.zip
